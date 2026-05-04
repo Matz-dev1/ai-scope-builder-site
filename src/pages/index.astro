@@ -1,0 +1,474 @@
+---
+import '../styles/global.css'
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The shared workspace where freelancers and clients build websites together. Kanban tasks, Notion-style pages, live preview pins, AI co-pilot — all in one place." />
+    <title>scopebuilder — Build websites together</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Staggered entrance animations — CSS only, no JS */
+      @keyframes fade-up {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .animate-fade-up {
+        opacity: 0;
+        animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .animate-fade-in {
+        opacity: 0;
+        animation: fade-in 0.6s ease forwards;
+      }
+      .delay-1 { animation-delay: 0.1s; }
+      .delay-2 { animation-delay: 0.2s; }
+      .delay-3 { animation-delay: 0.3s; }
+      .delay-4 { animation-delay: 0.4s; }
+      .delay-5 { animation-delay: 0.5s; }
+      .delay-6 { animation-delay: 0.6s; }
+      .delay-7 { animation-delay: 0.7s; }
+
+      .font-display {
+        font-family: 'Instrument Serif', Georgia, serif;
+      }
+
+      /* Perspective tilt for mockup */
+      .perspective-mock {
+        perspective: 1200px;
+      }
+      .perspective-mock > div {
+        transform: rotateX(4deg) rotateY(-2deg);
+        transform-origin: center center;
+      }
+
+      /* Glow orb behind hero */
+      .hero-glow::before {
+        content: '';
+        position: absolute;
+        top: -20%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 800px;
+        height: 600px;
+        background: radial-gradient(ellipse, rgba(167, 139, 250, 0.12) 0%, rgba(232, 121, 249, 0.06) 40%, transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Step connector line */
+      .step-line {
+        position: absolute;
+        top: 24px;
+        left: 24px;
+        right: 24px;
+        height: 1px;
+        background: linear-gradient(90deg, var(--color-brand), var(--color-accent), var(--color-brand));
+        opacity: 0.3;
+      }
+
+      /* Feature card hover glow */
+      .feature-card {
+        position: relative;
+        transition: border-color 0.3s ease, transform 0.3s ease;
+      }
+      .feature-card:hover {
+        border-color: rgba(167, 139, 250, 0.3);
+        transform: translateY(-2px);
+      }
+      .feature-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 1rem;
+        background: radial-gradient(ellipse at 50% 0%, rgba(167, 139, 250, 0.04) 0%, transparent 70%);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .feature-card:hover::after {
+        opacity: 1;
+      }
+
+      /* Kanban mockup columns */
+      .mock-pill {
+        height: 6px;
+        border-radius: 3px;
+        opacity: 0.6;
+      }
+      .mock-card {
+        background: rgba(22, 28, 48, 0.8);
+        border: 1px solid rgba(245, 236, 214, 0.06);
+        border-radius: 6px;
+        padding: 8px 10px;
+      }
+      .mock-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      /* Noise texture overlay */
+      .noise::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: 256px;
+        pointer-events: none;
+        z-index: 9999;
+        mix-blend-mode: overlay;
+      }
+    </style>
+  </head>
+  <body class="noise">
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(10, 14, 26, 0.7); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-rule);">
+      <div class="mx-auto max-w-6xl flex items-center justify-between px-6 py-4">
+        <a href="/" class="flex items-center gap-2 text-ink no-underline">
+          <!-- Logo mark -->
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="url(#nav-grad)" stroke-width="1.5" fill="none"/>
+            <rect x="7" y="8" width="6" height="4" rx="1" fill="#a78bfa" opacity="0.7"/>
+            <rect x="7" y="14" width="6" height="4" rx="1" fill="#e879f9" opacity="0.5"/>
+            <rect x="15" y="8" width="6" height="10" rx="1" fill="#a78bfa" opacity="0.4"/>
+            <defs><linearGradient id="nav-grad" x1="2" y1="2" x2="26" y2="26"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>
+          </svg>
+          <span class="text-[15px] font-semibold tracking-[-0.02em]">scopebuilder</span>
+        </a>
+        <a href="https://ai-scope-builder-seven.vercel.app/login" class="btn-primary !py-2 !px-5 !text-sm">
+          Get Started
+        </a>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative hero-glow overflow-hidden pt-40 pb-24 md:pt-52 md:pb-32 px-6">
+      <div class="relative z-10 mx-auto max-w-4xl text-center">
+        <div class="animate-fade-up delay-1 inline-flex items-center gap-2 rounded-full border border-rule bg-surface/40 px-4 py-1.5 mb-8 text-sm text-muted">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Now in public beta
+        </div>
+        <h1 class="animate-fade-up delay-2 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.05] tracking-[-0.03em] mb-6">
+          Build websites <em class="italic text-brand">together,</em><br class="hidden sm:block" />
+          not back and forth
+        </h1>
+        <p class="animate-fade-up delay-3 text-lg md:text-xl text-muted max-w-2xl mx-auto mb-10 leading-relaxed">
+          Replace scattered emails and endless revisions with one shared workspace.
+          Kanban tasks, rich pages, live preview pins, and an AI co-pilot —
+          everything you need to build with your client, not around them.
+        </p>
+        <div class="animate-fade-up delay-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="https://ai-scope-builder-seven.vercel.app/login" class="btn-primary !px-8 !py-3.5 !text-base">
+            Start Building &mdash; Free
+          </a>
+          <a href="#features" class="btn-secondary !px-6 !py-3">
+            See features &darr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Mockup -->
+    <section class="px-6 pb-24 md:pb-32 animate-fade-up delay-5">
+      <div class="mx-auto max-w-5xl perspective-mock">
+        <div class="glass-card overflow-hidden p-4 md:p-6" style="box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 120px rgba(167,139,250,0.08);">
+          <!-- Mockup toolbar -->
+          <div class="flex items-center gap-3 mb-5 pb-4 border-b border-rule">
+            <div class="flex gap-1.5">
+              <div class="w-3 h-3 rounded-full bg-red-500/60"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-500/60"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500/60"></div>
+            </div>
+            <div class="flex-1 flex items-center justify-center">
+              <div class="bg-surface-2 rounded-md px-4 py-1.5 text-xs text-muted flex items-center gap-2">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                scopebuilder.app/w/acme-redesign
+              </div>
+            </div>
+          </div>
+          <!-- Mockup kanban -->
+          <div class="grid grid-cols-3 md:grid-cols-5 gap-3">
+            <!-- Idea column -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="mock-pill w-2 bg-cyan-400"></div>
+                <span class="text-[11px] font-medium text-muted">Idea</span>
+                <span class="text-[10px] text-muted/50 ml-auto">3</span>
+              </div>
+              <div class="mock-card space-y-1.5">
+                <div class="mock-pill w-3/4 bg-ink/30"></div>
+                <div class="mock-pill w-1/2 bg-ink/15"></div>
+                <div class="flex items-center justify-between mt-2">
+                  <div class="mock-dot bg-cyan-400/50"></div>
+                  <div class="text-[9px] text-muted/40">May 2</div>
+                </div>
+              </div>
+              <div class="mock-card space-y-1.5">
+                <div class="mock-pill w-full bg-ink/30"></div>
+                <div class="mock-pill w-2/3 bg-ink/15"></div>
+              </div>
+              <div class="mock-card space-y-1.5">
+                <div class="mock-pill w-2/3 bg-ink/25"></div>
+              </div>
+            </div>
+            <!-- Todo column -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="mock-pill w-2 bg-blue-400"></div>
+                <span class="text-[11px] font-medium text-muted">Todo</span>
+                <span class="text-[10px] text-muted/50 ml-auto">2</span>
+              </div>
+              <div class="mock-card space-y-1.5">
+                <div class="mock-pill w-5/6 bg-ink/30"></div>
+                <div class="mock-pill w-1/2 bg-ink/15"></div>
+                <div class="flex items-center justify-between mt-2">
+                  <div class="mock-dot bg-brand/60"></div>
+                  <div class="text-[9px] text-muted/40">May 4</div>
+                </div>
+              </div>
+              <div class="mock-card space-y-1.5">
+                <div class="mock-pill w-3/4 bg-ink/25"></div>
+                <div class="mock-pill w-1/3 bg-ink/15"></div>
+              </div>
+            </div>
+            <!-- In Progress -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="mock-pill w-2 bg-amber-400"></div>
+                <span class="text-[11px] font-medium text-muted">In Progress</span>
+                <span class="text-[10px] text-muted/50 ml-auto">2</span>
+              </div>
+              <div class="mock-card space-y-1.5" style="border-left: 2px solid rgba(251, 191, 36, 0.4);">
+                <div class="mock-pill w-full bg-ink/30"></div>
+                <div class="mock-pill w-2/3 bg-ink/15"></div>
+                <div class="flex items-center justify-between mt-2">
+                  <div class="mock-dot bg-accent/60"></div>
+                  <div class="text-[9px] text-amber-400/60">Today</div>
+                </div>
+              </div>
+              <div class="mock-card space-y-1.5" style="border-left: 2px solid rgba(251, 191, 36, 0.4);">
+                <div class="mock-pill w-4/5 bg-ink/30"></div>
+              </div>
+            </div>
+            <!-- Review — hidden on small -->
+            <div class="hidden md:block space-y-2">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="mock-pill w-2 bg-purple-400"></div>
+                <span class="text-[11px] font-medium text-muted">Review</span>
+                <span class="text-[10px] text-muted/50 ml-auto">1</span>
+              </div>
+              <div class="mock-card space-y-1.5">
+                <div class="mock-pill w-5/6 bg-ink/30"></div>
+                <div class="mock-pill w-1/2 bg-ink/15"></div>
+                <div class="flex items-center gap-1 mt-2">
+                  <div class="mock-dot bg-purple-400/50"></div>
+                  <div class="mock-dot bg-brand/50"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Done — hidden on small -->
+            <div class="hidden md:block space-y-2">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="mock-pill w-2 bg-emerald-400"></div>
+                <span class="text-[11px] font-medium text-muted">Done</span>
+                <span class="text-[10px] text-muted/50 ml-auto">4</span>
+              </div>
+              <div class="mock-card space-y-1.5 opacity-60">
+                <div class="mock-pill w-3/4 bg-ink/25"></div>
+              </div>
+              <div class="mock-card space-y-1.5 opacity-60">
+                <div class="mock-pill w-full bg-ink/25"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="px-6 py-24 md:py-32">
+      <div class="mx-auto max-w-6xl">
+        <div class="text-center mb-16 md:mb-20">
+          <p class="text-sm font-medium text-brand tracking-widest uppercase mb-4 animate-fade-in">Features</p>
+          <h2 class="font-display text-3xl md:text-5xl tracking-[-0.02em] leading-tight">
+            Everything in <em class="italic text-brand">one place</em>
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Kanban -->
+          <div class="glass-card feature-card p-7">
+            <div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center mb-5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="18" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="12" rx="1.5"/>
+              </svg>
+            </div>
+            <h3 class="text-[17px] font-semibold mb-2 tracking-[-0.01em]">Kanban Tasks</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Visual status workflow from Idea to Done. Assign team members, set due dates, and track every deliverable.
+            </p>
+          </div>
+          <!-- Pages -->
+          <div class="glass-card feature-card p-7">
+            <div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center mb-5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="12" y2="17"/>
+              </svg>
+            </div>
+            <h3 class="text-[17px] font-semibold mb-2 tracking-[-0.01em]">Notion-style Pages</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Slash commands, code blocks, images, and nested subpages. A rich editor for specs, notes, and documentation.
+            </p>
+          </div>
+          <!-- Preview -->
+          <div class="glass-card feature-card p-7">
+            <div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center mb-5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8"/>
+                <path d="M12 17v4"/>
+                <circle cx="15" cy="10" r="1.5" fill="#e879f9" stroke="none"/>
+              </svg>
+            </div>
+            <h3 class="text-[17px] font-semibold mb-2 tracking-[-0.01em]">Live Preview & Pins</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Capture screenshots of staging URLs. Drop pins directly on the page to leave threaded, contextual feedback.
+            </p>
+          </div>
+          <!-- AI -->
+          <div class="glass-card feature-card p-7">
+            <div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center mb-5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/>
+                <path d="M18 14a6 6 0 0 0-12 0"/>
+                <circle cx="9" cy="18" r="1.5"/>
+                <circle cx="15" cy="18" r="1.5"/>
+                <path d="M9 18h6"/>
+              </svg>
+            </div>
+            <h3 class="text-[17px] font-semibold mb-2 tracking-[-0.01em]">AI Co-pilot</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Chat with your workspace context. Summarize threads, auto-generate tasks from discussions, and keep projects moving.
+            </p>
+          </div>
+          <!-- Realtime -->
+          <div class="glass-card feature-card p-7">
+            <div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center mb-5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                <path d="M8 10h.01"/>
+                <path d="M12 10h.01"/>
+                <path d="M16 10h.01"/>
+              </svg>
+            </div>
+            <h3 class="text-[17px] font-semibold mb-2 tracking-[-0.01em]">Real-time Collaboration</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Comments on any task, @mentions that notify by email, emoji reactions, and a live notification inbox.
+            </p>
+          </div>
+          <!-- Permissions -->
+          <div class="glass-card feature-card p-7">
+            <div class="w-10 h-10 rounded-lg bg-surface-2 flex items-center justify-center mb-5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 class="text-[17px] font-semibold mb-2 tracking-[-0.01em]">Role-based Permissions</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Four tiers — owner, editor, commenter, viewer. Share invite links that grant exactly the right level of access.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="px-6 py-24 md:py-32">
+      <div class="mx-auto max-w-4xl">
+        <div class="text-center mb-16 md:mb-20">
+          <p class="text-sm font-medium text-brand tracking-widest uppercase mb-4">How it works</p>
+          <h2 class="font-display text-3xl md:text-5xl tracking-[-0.02em] leading-tight">
+            Three steps to <em class="italic text-accent">shipping</em>
+          </h2>
+        </div>
+        <div class="relative grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+          <!-- Connector line (desktop) -->
+          <div class="step-line hidden md:block" aria-hidden="true"></div>
+          <!-- Step 1 -->
+          <div class="relative text-center md:text-left">
+            <div class="inline-flex w-12 h-12 rounded-full items-center justify-center text-sm font-bold gradient-brand text-white mb-5 relative z-10">
+              1
+            </div>
+            <h3 class="text-lg font-semibold mb-2 tracking-[-0.01em]">Create a workspace</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Name it after the project. Add a staging URL if you have one. You're the owner — full control.
+            </p>
+          </div>
+          <!-- Step 2 -->
+          <div class="relative text-center md:text-left">
+            <div class="inline-flex w-12 h-12 rounded-full items-center justify-center text-sm font-bold gradient-brand text-white mb-5 relative z-10">
+              2
+            </div>
+            <h3 class="text-lg font-semibold mb-2 tracking-[-0.01em]">Invite your client</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Share a magic link. They sign in with their email — no password, no account setup. Pick their role.
+            </p>
+          </div>
+          <!-- Step 3 -->
+          <div class="relative text-center md:text-left">
+            <div class="inline-flex w-12 h-12 rounded-full items-center justify-center text-sm font-bold gradient-brand text-white mb-5 relative z-10">
+              3
+            </div>
+            <h3 class="text-lg font-semibold mb-2 tracking-[-0.01em]">Build together</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Tasks, pages, comments, preview pins — everything lives in one place. No more "check your email."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="px-6 py-24 md:py-32">
+      <div class="mx-auto max-w-4xl mesh-gradient glass-card text-center py-16 md:py-20 px-8">
+        <h2 class="font-display text-3xl md:text-5xl tracking-[-0.02em] leading-tight mb-4">
+          Ready to <em class="italic text-brand">build?</em>
+        </h2>
+        <p class="text-muted text-lg mb-8 max-w-lg mx-auto">
+          Stop juggling tools. Start building in one shared workspace.
+        </p>
+        <a href="https://ai-scope-builder-seven.vercel.app/login" class="btn-primary !px-10 !py-4 !text-base">
+          Get Started &mdash; Free
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="px-6 py-12 border-t border-rule">
+      <div class="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted">
+        <span>Built by Matz</span>
+        <a href="https://github.com/Matz-dev1/ai-scope-builder" class="inline-flex items-center gap-2 text-muted hover:text-ink transition-colors" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          View on GitHub
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>
